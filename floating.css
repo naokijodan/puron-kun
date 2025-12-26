@@ -1,0 +1,365 @@
+/* フローティングウィンドウ */
+#prompt-manager-floating {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 420px;
+  max-height: 600px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  z-index: 2147483647;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  color: #333;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#prompt-manager-floating.visible {
+  display: flex;
+}
+
+#prompt-manager-floating * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ヘッダー */
+#prompt-manager-floating .pm-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  cursor: move;
+  user-select: none;
+}
+
+#prompt-manager-floating .pm-header h1 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+#prompt-manager-floating .pm-header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+#prompt-manager-floating .pm-header-actions button {
+  background: rgba(255,255,255,0.2);
+  border: none;
+  color: white;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#prompt-manager-floating .pm-header-actions button:hover {
+  background: rgba(255,255,255,0.3);
+}
+
+/* ナビゲーション */
+#prompt-manager-floating .pm-nav {
+  display: flex;
+  border-bottom: 1px solid #e0e0e0;
+  background: #fafafa;
+}
+
+#prompt-manager-floating .pm-nav button {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 13px;
+  color: #666;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+}
+
+#prompt-manager-floating .pm-nav button:hover {
+  background: #f0f0f0;
+}
+
+#prompt-manager-floating .pm-nav button.active {
+  color: #667eea;
+  border-bottom-color: #667eea;
+  background: white;
+}
+
+/* コンテンツエリア */
+#prompt-manager-floating .pm-content {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 450px;
+}
+
+#prompt-manager-floating .pm-view {
+  display: none;
+  padding: 12px;
+}
+
+#prompt-manager-floating .pm-view.active {
+  display: block;
+}
+
+/* 検索バー */
+#prompt-manager-floating .pm-search {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+#prompt-manager-floating .pm-search input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+#prompt-manager-floating .pm-search select {
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 13px;
+  min-width: 100px;
+}
+
+/* プロンプトカード */
+#prompt-manager-floating .pm-card {
+  background: #f8f9fa;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+#prompt-manager-floating .pm-card:hover {
+  border-color: #667eea;
+  box-shadow: 0 2px 8px rgba(102,126,234,0.15);
+}
+
+#prompt-manager-floating .pm-card-title {
+  font-weight: 600;
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+#prompt-manager-floating .pm-card-category {
+  font-size: 11px;
+  color: #667eea;
+  background: #f0f3ff;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+#prompt-manager-floating .pm-card-preview {
+  font-size: 12px;
+  color: #666;
+  line-height: 1.4;
+  max-height: 40px;
+  overflow: hidden;
+}
+
+#prompt-manager-floating .pm-card-actions {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+#prompt-manager-floating .pm-card-actions button {
+  padding: 4px 8px;
+  border: none;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  background: #e0e0e0;
+}
+
+#prompt-manager-floating .pm-card-actions button:hover {
+  background: #d0d0d0;
+}
+
+/* フォーム */
+#prompt-manager-floating .pm-form-group {
+  margin-bottom: 12px;
+}
+
+#prompt-manager-floating .pm-form-group label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: #555;
+}
+
+#prompt-manager-floating .pm-form-group input,
+#prompt-manager-floating .pm-form-group textarea,
+#prompt-manager-floating .pm-form-group select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+#prompt-manager-floating .pm-form-group input:focus,
+#prompt-manager-floating .pm-form-group textarea:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+#prompt-manager-floating .pm-form-group textarea {
+  min-height: 150px;
+  resize: vertical;
+  font-family: monospace;
+  line-height: 1.5;
+}
+
+#prompt-manager-floating .pm-form-hint {
+  font-size: 11px;
+  color: #999;
+  margin-top: 4px;
+}
+
+#prompt-manager-floating .pm-form-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+/* 変数入力 */
+#prompt-manager-floating .pm-var-input {
+  margin-bottom: 10px;
+}
+
+#prompt-manager-floating .pm-var-input label {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 4px;
+  color: #667eea;
+  font-size: 12px;
+}
+
+#prompt-manager-floating .pm-var-input input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 2px solid #667eea;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+/* プレビュー */
+#prompt-manager-floating .pm-preview {
+  background: #f5f5f5;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 10px;
+  max-height: 150px;
+  overflow-y: auto;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin-top: 12px;
+}
+
+/* ボタン */
+#prompt-manager-floating .pm-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+#prompt-manager-floating .pm-btn-primary {
+  background: #667eea;
+  color: white;
+}
+
+#prompt-manager-floating .pm-btn-primary:hover {
+  background: #5a6fd6;
+}
+
+#prompt-manager-floating .pm-btn-secondary {
+  background: #e0e0e0;
+  color: #333;
+}
+
+#prompt-manager-floating .pm-btn-secondary:hover {
+  background: #d0d0d0;
+}
+
+/* カテゴリリスト */
+#prompt-manager-floating .pm-category-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  background: #f8f9fa;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+
+#prompt-manager-floating .pm-category-item span {
+  font-weight: 500;
+}
+
+#prompt-manager-floating .pm-category-item button {
+  padding: 4px 8px;
+  border: none;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  background: #e0e0e0;
+}
+
+/* 空状態 */
+#prompt-manager-floating .pm-empty {
+  text-align: center;
+  padding: 30px;
+  color: #999;
+}
+
+/* 通知 */
+#prompt-manager-floating .pm-notification {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  padding: 10px 16px;
+  background: #4caf50;
+  color: white;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 13px;
+  display: none;
+}
+
+#prompt-manager-floating .pm-notification.show {
+  display: block;
+  animation: pmSlideUp 0.3s ease;
+}
+
+@keyframes pmSlideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
