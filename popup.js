@@ -1,11 +1,10 @@
 // ==========================================
-// ぷろん君 - フローティングウィンドウ
+// ぷろん君 - ポップアップスクリプト
+// v1.1.0 - 独立ウィンドウ対応
 // ==========================================
 
 (function() {
-  // 二重読み込み防止
-  if (window.promptManagerLoaded) return;
-  window.promptManagerLoaded = true;
+  'use strict';
 
   // 状態
   let data = { categories: [], prompts: [], presets: [] };
@@ -13,178 +12,13 @@
   let currentCategory = '';
   let currentEditId = null;
   let currentExecutePrompt = null;
-  let isDragging = false;
-  let dragOffset = { x: 0, y: 0 };
 
   // ==========================================
   // 初期化
   // ==========================================
   function init() {
-    createFloatingWindow();
     loadData();
     setupEventListeners();
-  }
-
-  // ==========================================
-  // フローティングウィンドウ作成
-  // ==========================================
-  function createFloatingWindow() {
-    const container = document.createElement('div');
-    container.id = 'prompt-manager-floating';
-    container.innerHTML = `
-      <div class="pm-header">
-        <h1>📝 ぷろん君</h1>
-        <div class="pm-header-actions">
-          <button id="pm-minimize" title="最小化">−</button>
-          <button id="pm-close" title="閉じる">×</button>
-        </div>
-      </div>
-
-      <nav class="pm-nav">
-        <button data-view="list" class="active">一覧</button>
-        <button data-view="edit">作成</button>
-        <button data-view="categories">カテゴリ</button>
-      </nav>
-
-      <div class="pm-content">
-        <!-- 一覧画面 -->
-        <div class="pm-view active" id="pm-view-list">
-          <div class="pm-search">
-            <input type="text" id="pm-search" placeholder="検索...">
-            <select id="pm-category-filter">
-              <option value="">全て</option>
-            </select>
-          </div>
-          <div id="pm-prompt-list"></div>
-        </div>
-
-        <!-- 編集画面 -->
-        <div class="pm-view" id="pm-view-edit">
-          <div class="pm-form-group">
-            <label>タイトル</label>
-            <input type="text" id="pm-edit-title" placeholder="プロンプト名">
-          </div>
-          <div class="pm-form-group">
-            <label>カテゴリ</label>
-            <select id="pm-edit-category"></select>
-          </div>
-          <div class="pm-form-group">
-            <label>プロンプト</label>
-            <textarea id="pm-edit-content" placeholder="プロンプトを入力..."></textarea>
-            <div class="pm-form-hint">変数: {{変数名}} の形式</div>
-          </div>
-          <div id="pm-variable-settings"></div>
-          <button class="pm-btn pm-btn-secondary" id="pm-detect-vars" style="margin-bottom:12px;width:100%;">変数を検出して設定</button>
-          <div class="pm-form-actions">
-            <button class="pm-btn pm-btn-secondary" id="pm-cancel-edit">キャンセル</button>
-            <button class="pm-btn pm-btn-primary" id="pm-save-prompt">保存</button>
-          </div>
-        </div>
-
-        <!-- 実行画面 -->
-        <div class="pm-view" id="pm-view-execute">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-            <h3 id="pm-execute-title" style="font-size:15px;margin:0;"></h3>
-          </div>
-
-          <!-- 保存済みプリセット -->
-          <div id="pm-preset-section" style="margin-bottom:12px;display:none;">
-            <label style="font-size:12px;color:#666;display:block;margin-bottom:4px;">保存済み条件</label>
-            <select id="pm-preset-select" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">
-              <option value="">選択してください</option>
-            </select>
-          </div>
-
-          <div id="pm-variable-inputs"></div>
-          <div class="pm-preview" id="pm-preview"></div>
-          <div class="pm-form-actions" style="flex-wrap:wrap;gap:8px;">
-            <button class="pm-btn pm-btn-secondary" id="pm-back-to-list">戻る</button>
-            <button class="pm-btn pm-btn-secondary" id="pm-save-preset">💾 条件保存</button>
-            <button class="pm-btn pm-btn-primary" id="pm-copy-prompt">📋 コピー</button>
-          </div>
-        </div>
-
-        <!-- カテゴリ管理画面 -->
-        <div class="pm-view" id="pm-view-categories">
-          <div class="pm-form-group">
-            <label>新規カテゴリ</label>
-            <div style="display:flex;gap:8px;">
-              <input type="text" id="pm-new-category" placeholder="カテゴリ名">
-              <button class="pm-btn pm-btn-primary" id="pm-add-category">追加</button>
-            </div>
-          </div>
-          <div id="pm-category-list" style="margin-top:16px;"></div>
-        </div>
-      </div>
-
-      <div class="pm-notification" id="pm-notification"></div>
-    `;
-
-    document.body.appendChild(container);
-
-    // ボタン選択用のスタイルを追加
-    const style = document.createElement('style');
-    style.textContent = `
-      #prompt-manager-floating .pm-btn-group {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-top: 4px;
-      }
-      #prompt-manager-floating .pm-btn-option {
-        padding: 6px 12px;
-        border: 2px solid #ddd;
-        border-radius: 6px;
-        background: white;
-        cursor: pointer;
-        font-size: 13px;
-        transition: all 0.15s;
-      }
-      #prompt-manager-floating .pm-btn-option:hover {
-        border-color: #667eea;
-        background: #f8f9ff;
-      }
-      #prompt-manager-floating .pm-btn-option.selected {
-        border-color: #667eea;
-        background: #667eea;
-        color: white;
-      }
-      #prompt-manager-floating .pm-input-row {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-top: 4px;
-      }
-      #prompt-manager-floating .pm-input-row input {
-        flex: 1;
-        padding: 8px 10px;
-        border: 2px solid #667eea;
-        border-radius: 6px;
-        font-size: 13px;
-      }
-      #prompt-manager-floating .pm-input-row .pm-unit {
-        font-size: 13px;
-        color: #666;
-        white-space: nowrap;
-      }
-      #prompt-manager-floating .pm-var-block {
-        margin-bottom: 14px;
-        padding-bottom: 14px;
-        border-bottom: 1px solid #eee;
-      }
-      #prompt-manager-floating .pm-var-block:last-child {
-        border-bottom: none;
-        margin-bottom: 0;
-        padding-bottom: 0;
-      }
-      #prompt-manager-floating .pm-var-label {
-        font-size: 12px;
-        font-weight: 600;
-        color: #555;
-        margin-bottom: 4px;
-      }
-    `;
-    document.head.appendChild(style);
   }
 
   // ==========================================
@@ -264,71 +98,31 @@
   // イベントリスナー
   // ==========================================
   function setupEventListeners() {
-    const container = document.getElementById('prompt-manager-floating');
-
-    chrome.runtime.onMessage.addListener((request) => {
-      if (request.action === 'toggleFloating') {
-        container.classList.toggle('visible');
-      }
-    });
-
-    document.getElementById('pm-close').addEventListener('click', () => {
-      container.classList.remove('visible');
-    });
-
-    document.getElementById('pm-minimize').addEventListener('click', () => {
-      container.classList.remove('visible');
-    });
-
-    const header = container.querySelector('.pm-header');
-    header.addEventListener('mousedown', startDrag);
-    document.addEventListener('mousemove', drag);
-    document.addEventListener('mouseup', stopDrag);
-
-    container.querySelectorAll('.pm-nav button').forEach(btn => {
+    // ナビゲーション
+    document.querySelectorAll('.pm-nav button').forEach(btn => {
       btn.addEventListener('click', () => {
         const view = btn.dataset.view;
         switchView(view);
       });
     });
 
+    // 検索・フィルター
     document.getElementById('pm-search').addEventListener('input', renderPromptList);
     document.getElementById('pm-category-filter').addEventListener('change', renderPromptList);
 
+    // 編集画面
     document.getElementById('pm-save-prompt').addEventListener('click', savePrompt);
     document.getElementById('pm-cancel-edit').addEventListener('click', () => switchView('list'));
     document.getElementById('pm-detect-vars').addEventListener('click', detectAndShowVariables);
 
+    // 実行画面
     document.getElementById('pm-copy-prompt').addEventListener('click', copyPrompt);
     document.getElementById('pm-back-to-list').addEventListener('click', () => switchView('list'));
     document.getElementById('pm-save-preset').addEventListener('click', savePreset);
     document.getElementById('pm-preset-select').addEventListener('change', loadPreset);
 
+    // カテゴリ画面
     document.getElementById('pm-add-category').addEventListener('click', addCategory);
-  }
-
-  // ==========================================
-  // ドラッグ処理
-  // ==========================================
-  function startDrag(e) {
-    if (e.target.tagName === 'BUTTON') return;
-    isDragging = true;
-    const container = document.getElementById('prompt-manager-floating');
-    const rect = container.getBoundingClientRect();
-    dragOffset.x = e.clientX - rect.left;
-    dragOffset.y = e.clientY - rect.top;
-  }
-
-  function drag(e) {
-    if (!isDragging) return;
-    const container = document.getElementById('prompt-manager-floating');
-    container.style.left = (e.clientX - dragOffset.x) + 'px';
-    container.style.top = (e.clientY - dragOffset.y) + 'px';
-    container.style.right = 'auto';
-  }
-
-  function stopDrag() {
-    isDragging = false;
   }
 
   // ==========================================
@@ -875,6 +669,10 @@
     setTimeout(() => notif.classList.remove('show'), 2000);
   }
 
-  // 初期化実行
-  init();
+  // DOMContentLoaded で初期化
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();

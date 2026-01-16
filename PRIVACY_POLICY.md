@@ -2,7 +2,7 @@
 
 **ぷろん君 (Puron-kun)**
 
-最終更新日: 2025年12月26日
+最終更新日: 2026年1月16日
 
 ## 日本語
 
@@ -25,7 +25,6 @@
 本拡張機能は以下の権限を使用します：
 
 - **storage**: ユーザーが作成したプロンプトやプリセットをブラウザ内に保存するため
-- **activeTab**: 拡張機能アイコンクリック時にフローティングウィンドウを表示するため
 
 ### お問い合わせ
 
@@ -54,7 +53,6 @@ This extension does not provide, sell, or share any data with third parties.
 This extension uses the following permissions:
 
 - **storage**: To save user-created prompts and presets within the browser
-- **activeTab**: To display the floating window when the extension icon is clicked
 
 ### Contact
 

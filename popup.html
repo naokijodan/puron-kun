@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ぷろん君</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="prompt-manager">
+    <div class="pm-header">
+      <h1>📝 ぷろん君</h1>
+    </div>
+
+    <nav class="pm-nav">
+      <button data-view="list" class="active">一覧</button>
+      <button data-view="edit">作成</button>
+      <button data-view="categories">カテゴリ</button>
+    </nav>
+
+    <div class="pm-content">
+      <!-- 一覧画面 -->
+      <div class="pm-view active" id="pm-view-list">
+        <div class="pm-search">
+          <input type="text" id="pm-search" placeholder="検索...">
+          <select id="pm-category-filter">
+            <option value="">全て</option>
+          </select>
+        </div>
+        <div id="pm-prompt-list"></div>
+      </div>
+
+      <!-- 編集画面 -->
+      <div class="pm-view" id="pm-view-edit">
+        <div class="pm-form-group">
+          <label>タイトル</label>
+          <input type="text" id="pm-edit-title" placeholder="プロンプト名">
+        </div>
+        <div class="pm-form-group">
+          <label>カテゴリ</label>
+          <select id="pm-edit-category"></select>
+        </div>
+        <div class="pm-form-group">
+          <label>プロンプト</label>
+          <textarea id="pm-edit-content" placeholder="プロンプトを入力..."></textarea>
+          <div class="pm-form-hint">変数: {{変数名}} の形式</div>
+        </div>
+        <div id="pm-variable-settings"></div>
+        <button class="pm-btn pm-btn-secondary" id="pm-detect-vars" style="margin-bottom:12px;width:100%;">変数を検出して設定</button>
+        <div class="pm-form-actions">
+          <button class="pm-btn pm-btn-secondary" id="pm-cancel-edit">キャンセル</button>
+          <button class="pm-btn pm-btn-primary" id="pm-save-prompt">保存</button>
+        </div>
+      </div>
+
+      <!-- 実行画面 -->
+      <div class="pm-view" id="pm-view-execute">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 id="pm-execute-title" style="font-size:15px;margin:0;"></h3>
+        </div>
+
+        <!-- 保存済みプリセット -->
+        <div id="pm-preset-section" style="margin-bottom:12px;display:none;">
+          <label style="font-size:12px;color:#666;display:block;margin-bottom:4px;">保存済み条件</label>
+          <select id="pm-preset-select" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">
+            <option value="">選択してください</option>
+          </select>
+        </div>
+
+        <div id="pm-variable-inputs"></div>
+        <div class="pm-preview" id="pm-preview"></div>
+        <div class="pm-form-actions" style="flex-wrap:wrap;gap:8px;">
+          <button class="pm-btn pm-btn-secondary" id="pm-back-to-list">戻る</button>
+          <button class="pm-btn pm-btn-secondary" id="pm-save-preset">💾 条件保存</button>
+          <button class="pm-btn pm-btn-primary" id="pm-copy-prompt">📋 コピー</button>
+        </div>
+      </div>
+
+      <!-- カテゴリ管理画面 -->
+      <div class="pm-view" id="pm-view-categories">
+        <div class="pm-form-group">
+          <label>新規カテゴリ</label>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="pm-new-category" placeholder="カテゴリ名">
+            <button class="pm-btn pm-btn-primary" id="pm-add-category">追加</button>
+          </div>
+        </div>
+        <div id="pm-category-list" style="margin-top:16px;"></div>
+      </div>
+    </div>
+
+    <div class="pm-notification" id="pm-notification"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
